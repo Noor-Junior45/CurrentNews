@@ -1,7 +1,9 @@
-import { useEffect, useLayoutEffect } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { BrowserRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { Capacitor } from '@capacitor/core';
 import { PushNotifications } from '@capacitor/push-notifications';
+import { onAuthStateChanged } from 'firebase/auth';
+import { auth } from './firebase';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import ConsentBanner from './components/ConsentBanner';
@@ -21,6 +23,7 @@ import ContactView from './views/ContactView';
 import EditorialPolicyView from './views/EditorialPolicyView';
 import { useAdSenseRouteGuard } from './hooks/useAdSenseRouteGuard';
 import { admobManager } from './utils/admob';
+import { setAnalyticsUserData, clearAnalyticsUserData, trackPageView } from './utils/analytics';
 
 const PROFILE_PAGES = [
   '/profile',
@@ -59,6 +62,38 @@ function ConditionalFooter() {
 
 function AdSenseRouteWatcher() {
   useAdSenseRouteGuard();
+  return null;
+}
+
+function AnalyticsWatcher() {
+  const { pathname, search } = useLocation();
+  const isInitialRouteRef = useRef(true);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      if (currentUser?.email) {
+        void setAnalyticsUserData(
+          { email: currentUser.email, displayName: currentUser.displayName },
+          { emitSyncEvent: true, authMethod: 'firebase_auth' }
+        );
+      } else {
+        clearAnalyticsUserData();
+      }
+    });
+    return () => unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (isInitialRouteRef.current) {
+      isInitialRouteRef.current = false;
+      return;
+    }
+    const timer = setTimeout(() => {
+      trackPageView(`${pathname}${search}`, document.title);
+    }, 60);
+    return () => clearTimeout(timer);
+  }, [pathname, search]);
+
   return null;
 }
 
@@ -236,6 +271,7 @@ export default function App() {
     <BrowserRouter>
       <ScrollToTop />
       <AdSenseRouteWatcher />
+      <AnalyticsWatcher />
       <NativeNotificationNavigator />
       <div className="flex flex-col min-h-screen bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 overflow-x-hidden" id="app-root-container">
         

@@ -38,6 +38,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import GlassThemeToggle from './ThemeToggle';
 import { Capacitor } from '@capacitor/core';
 import { isPushSupported, subscribeUserToPush, unsubscribeUserFromPush, isUserPushSubscribed } from '../utils/pushManager';
+import { syncAnalyticsConsent, trackNewsletterSubscribe, clearAnalyticsUserData } from '../utils/analytics';
 
 // Glassmorphism ToggleSwitch matching the frosted glass theme toggle button
 interface ToggleSwitchProps {
@@ -674,6 +675,7 @@ export default function Header() {
   const handleSetAdsConsent = (value: 'granted' | 'denied') => {
     localStorage.setItem('google_ads_personalized_consent', value);
     setAdsConsent(value);
+    syncAnalyticsConsent(value === 'granted');
     window.dispatchEvent(new Event('settings-updated'));
     
     if (window.hasOwnProperty('adsbygoogle')) {
@@ -738,6 +740,7 @@ export default function Header() {
         localStorage.setItem('cn_sub_' + normalizedEmail, 'true');
         localStorage.setItem('newsletter_subscribed', 'true');
         window.dispatchEvent(new Event('settings-updated'));
+        void trackNewsletterSubscribe(normalizedEmail);
       }
     } catch (err) {
       console.error('Newsletter settings sync failed:', err);
@@ -769,6 +772,7 @@ export default function Header() {
   const handleLogout = async () => {
     try {
       await signOut(auth);
+      clearAnalyticsUserData();
       setIsDropdownOpen(false);
       navigate('/');
     } catch (e) {

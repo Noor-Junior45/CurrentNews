@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ShieldCheck, Info, Check } from 'lucide-react';
+import { syncAnalyticsConsent } from '../utils/analytics';
 
 export default function ConsentBanner() {
   const [consent, setConsent] = useState<'granted' | 'denied' | null>(null);
@@ -36,6 +37,7 @@ export default function ConsentBanner() {
     const value = granted ? 'granted' : 'denied';
     localStorage.setItem('google_ads_personalized_consent', value);
     setConsent(value);
+    syncAnalyticsConsent(granted);
 
     // Apply basic updates to Google AdSense if defined globally
     if (window.hasOwnProperty('adsbygoogle')) {

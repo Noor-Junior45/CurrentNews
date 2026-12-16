@@ -17,6 +17,7 @@ import { getCanonicalPostUrl } from '../utils/shareUrl';
 import { getCompressedStory, getCompressedStories, saveCompressedStory } from '../utils/compressedStorage';
 import { clientLoadBalancer } from '../utils/clientLoadBalancer';
 import { reactionStore } from '../utils/reactionStore';
+import { trackArticleView } from '../utils/analytics';
 
 function getHtmlTextPreview(htmlString: string, maxLength: number = 160): string {
   if (!htmlString) return '';
@@ -670,30 +671,12 @@ export default function PostDetailView() {
 
   useEffect(() => {
     if (post) {
-      // Trigger a Google Analytics view event dynamically for this particular article!
-      if (typeof window !== 'undefined') {
-        const anyWindow = window as any;
-        if (anyWindow.gtag) {
-          try {
-            // Standard GA page view event customized with page path and title
-            anyWindow.gtag('config', 'G-7XETKW0Q7M', {
-              page_title: post.title,
-              page_path: `/post/${post.id}`,
-              page_location: window.location.href
-            });
-            // Detailed engagement event
-            anyWindow.gtag('event', 'news_item_view', {
-              article_id: post.id,
-              article_title: post.title,
-              article_author: post.authorName || globalPenName || 'Current News',
-              engagement_time_msec: Date.now()
-            });
-            console.log(`[Google Analytics] Dynamic view tracked for item: ${post.title}`);
-          } catch (gaError) {
-            console.warn('[Google Analytics] Failed to execute gtag event tracking', gaError);
-          }
-        }
-      }
+      trackArticleView({
+        id: post.id,
+        title: post.title,
+        author: post.authorName || globalPenName || 'Current News',
+        category: post.category,
+      });
     }
   }, [post, globalPenName]);
 

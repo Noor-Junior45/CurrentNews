@@ -400,5 +400,10 @@
 - [x] **Phase 92 (Android Gradle Kotlin `2.2.20` Alignment & `compilerOptions` Migration):** [COMPLETED]
   - Upgraded `org.jetbrains.kotlin.android` and `extra["kotlin_version"]` from `2.0.0` to `2.2.20` in `android/build.gradle.kts` to match `kotlin-stdlib:2.2.20` pulled by `@capacitor-community/admob@8.3.0` (`io.github.webview-native-ui:engine`).
   - Migrated `kotlinOptions { jvmTarget = "21" }` to `kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_21) } }` in `android/app/build.gradle.kts` while keeping `versionCode = 5` and `versionName = "1.0.4"`.
-- **Immediate Next Step:** Build the signed APK/AAB (`versionCode = 5`, `versionName = "1.0.4"`) in Android Studio.
+- [x] **Phase 93 (GTM `GTM-MBNJQG5D` Tag Update, GA4 User-Provided Data & Consent Mode v2):** [COMPLETED]
+  - Updated `index.html` to initialize `window.dataLayer`, Consent Mode v2 (`eeaRegions` strict default + non-EEA `ad_user_data: 'granted'`), `{ event: 'gtm.js' }`, `gtag('js', new Date())`, and `https://www.googletagmanager.com/gtm.js?id=GTM-MBNJQG5D`.
+  - Created `src/utils/analytics.ts` normalizing and SHA-256 hashing emails/names client-side (`sha256_email_address`) for `gtag('set', 'user_data', ...)` and `dataLayer` across `App.tsx`, `SignInView.tsx`, `Header.tsx`, `SettingsView.tsx`, `ConsentBanner.tsx`, `PostDetailView.tsx`, `ProfileView.tsx`, and `DeleteAccountView.tsx`.
+  - Updated `server.ts` Helmet CSP (`*.google-analytics.com`, `analytics.google.com`, `*.analytics.google.com`, `*.googletagmanager.com`) and `public/sw.js` analytics bypass so regional `/g/collect` UPD beacons are never blocked.
+- **Immediate Next Step:** Verify the `GTM-MBNJQG5D` container in Tag Manager includes the GA4 Google Tag with User-Provided Data enabled & Published, and verify `/g/collect` payloads in DevTools.
+
 

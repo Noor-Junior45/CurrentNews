@@ -17,6 +17,7 @@ import { useAuthState } from '../hooks/useAuthState';
 import ProfilePageNavbar from '../components/ProfilePageNavbar';
 import { updateDocumentSEO } from '../utils/seo';
 import UserAvatar from '../components/UserAvatar';
+import { clearAnalyticsUserData } from '../utils/analytics';
 
 export default function ProfileView(): React.JSX.Element {
   const { user, loading } = useAuthState();
@@ -35,6 +36,7 @@ export default function ProfileView(): React.JSX.Element {
   const handleLogout = async () => {
     try {
       await signOut(auth);
+      clearAnalyticsUserData();
       navigate('/');
     } catch (err) {
       console.error('Sign out error', err);

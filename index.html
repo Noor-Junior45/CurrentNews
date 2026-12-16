@@ -80,15 +80,33 @@
     <meta name="twitter:description" content="Verified breaking news near me, local reports across Jharkhand (Ranchi, Godda, Dhanbad, Jamshedpur), and global affairs. Independent 24/7." />
     <meta name="twitter:image" content="https://i.imgur.com/gFgShoZ.jpeg" />
 
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-7XETKW0Q7M"></script>
+    <!-- Google Tag Manager & Consent Mode v2 (GTM-MBNJQG5D) -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
+      (function() {
+        var eeaRegions = ['AT','BE','BG','CH','CY','CZ','DE','DK','EE','ES','FI','FR','GB','GR','HR','HU','IE','IS','IT','LI','LT','LU','LV','MT','NL','NO','PL','PT','RO','SE','SI','SK'];
+        var adsConsent = null;
+        try { adsConsent = localStorage.getItem('google_ads_personalized_consent'); } catch (e) {}
+        var adsGranted = adsConsent === 'granted';
+        gtag('consent', 'default', {
+          ad_storage: adsGranted ? 'granted' : 'denied',
+          ad_user_data: adsGranted ? 'granted' : 'denied',
+          ad_personalization: adsGranted ? 'granted' : 'denied',
+          analytics_storage: 'granted',
+          region: eeaRegions
+        });
+        gtag('consent', 'default', {
+          ad_storage: adsGranted ? 'granted' : 'denied',
+          ad_user_data: 'granted',
+          ad_personalization: adsGranted ? 'granted' : 'denied',
+          analytics_storage: 'granted'
+        });
+      })();
+      window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
       gtag('js', new Date());
-
-      gtag('config', 'G-7XETKW0Q7M');
     </script>
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MBNJQG5D"></script>
     <!-- Schema.org WebSite & Sitelinks Search Box for Google Ranking (Targeting 'Current News' Site Name) -->
     <script type="application/ld+json">
     {

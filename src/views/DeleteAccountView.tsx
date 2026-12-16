@@ -20,6 +20,7 @@ import { useAuthState } from '../hooks/useAuthState';
 import ProfilePageNavbar from '../components/ProfilePageNavbar';
 import { updateDocumentSEO } from '../utils/seo';
 import UserAvatar from '../components/UserAvatar';
+import { clearAnalyticsUserData } from '../utils/analytics';
 
 export default function DeleteAccountView() {
   const { user, loading: authLoading } = useAuthState();
@@ -106,6 +107,8 @@ export default function DeleteAccountView() {
           throw authError;
         }
       }
+
+      clearAnalyticsUserData();
 
       // 4. Clear local client storage
       try {

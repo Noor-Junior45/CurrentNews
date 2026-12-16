@@ -46,6 +46,8 @@ self.addEventListener('fetch', (event) => {
       parsed.pathname.startsWith('/admin') ||
       parsed.pathname.startsWith('/api/') ||
       reqUrl.includes('google-analytics') ||
+      reqUrl.includes('analytics.google.com') ||
+      reqUrl.includes('googletagmanager') ||
       reqUrl.includes('doubleclick') ||
       reqUrl.includes('pagead2')
     ) {

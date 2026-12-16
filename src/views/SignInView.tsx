@@ -11,6 +11,7 @@ import {
 import { auth } from '../firebase';
 import { signInWithGoogleSafe } from '../utils/authHelper';
 import { updateDocumentSEO } from '../utils/seo';
+import { syncAnalyticsConsent, trackAuthEvent } from '../utils/analytics';
 
 export default function SignInView(): React.JSX.Element {
   const navigate = useNavigate();
@@ -50,6 +51,7 @@ export default function SignInView(): React.JSX.Element {
         }
         window.dispatchEvent(new Event('settings-updated'));
       }
+      syncAnalyticsConsent(granted);
     } catch (err) {
       console.debug('Failed to persist personalized ads consent:', err);
     }
@@ -136,9 +138,11 @@ export default function SignInView(): React.JSX.Element {
     persistPersonalizedAdsConsent(agreedToPersonalizedAds);
     try {
       if (isSignUp) {
-        await createUserWithEmailAndPassword(auth, trimmedEmail, password);
+        const cred = await createUserWithEmailAndPassword(auth, trimmedEmail, password);
+        void trackAuthEvent('sign_up', 'email', cred.user?.email || trimmedEmail, cred.user?.displayName);
       } else {
-        await signInWithEmailAndPassword(auth, trimmedEmail, password);
+        const cred = await signInWithEmailAndPassword(auth, trimmedEmail, password);
+        void trackAuthEvent('login', 'email', cred.user?.email || trimmedEmail, cred.user?.displayName);
       }
       navigate('/profile', { replace: true });
     } catch (err: any) {
@@ -183,6 +187,7 @@ export default function SignInView(): React.JSX.Element {
     try {
       const res = await signInWithGoogleSafe();
       if (res.success) {
+        void trackAuthEvent(isSignUp ? 'sign_up' : 'login', 'google', res.user?.email, res.user?.displayName);
         navigate('/profile', { replace: true });
       } else if (!res.cancelled && res.error) {
         setErrorMessage(res.error);
@@ -290,6 +295,8 @@ export default function SignInView(): React.JSX.Element {
               <Mail className="w-4 h-4 text-slate-500 dark:text-slate-400 mr-2.5 shrink-0" />
               <input 
                 type="email"
+                name="email"
+                autoComplete="email"
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value);
@@ -324,6 +331,8 @@ export default function SignInView(): React.JSX.Element {
                 <input 
                   ref={passwordInputRef}
                   type={showPassword ? 'text' : 'password'}
+                  name="password"
+                  autoComplete={isSignUp ? 'new-password' : 'current-password'}
                   value={password}
                   onChange={(e) => {
                     setPassword(e.target.value);

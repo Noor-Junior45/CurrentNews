@@ -19,6 +19,7 @@ import { Capacitor } from '@capacitor/core';
 import { isPushSupported, subscribeUserToPush, unsubscribeUserFromPush, isUserPushSubscribed } from '../utils/pushManager';
 import { signInWithGoogleSafe } from '../utils/authHelper';
 import { updateDocumentSEO } from '../utils/seo';
+import { syncAnalyticsConsent, trackNewsletterSubscribe } from '../utils/analytics';
 
 export default function SettingsView() {
   const { user } = useAuthState();
@@ -170,6 +171,7 @@ export default function SettingsView() {
     const nextValue = adsConsent === 'granted' ? 'denied' : 'granted';
     localStorage.setItem('google_ads_personalized_consent', nextValue);
     setAdsConsent(nextValue);
+    syncAnalyticsConsent(nextValue === 'granted', { explicitRevoke: nextValue === 'denied' });
     window.dispatchEvent(new Event('settings-updated'));
 
     if (window.hasOwnProperty('adsbygoogle')) {
@@ -197,7 +199,11 @@ export default function SettingsView() {
     setIsSubscribing(true);
     try {
       if (isSubscribed) {
-        await api.unsubscribeEmail();
+        const result = await api.unsubscribeEmail();
+        if (result !== true) {
+          showToast("Unable to update newsletter settings. Check connection.");
+          return;
+        }
         setIsSubscribed(false);
         setSubDocId(null);
         localStorage.removeItem('newsletter_subscribed');
@@ -207,16 +213,22 @@ export default function SettingsView() {
         window.dispatchEvent(new Event('settings-updated'));
         showToast("Unsubscribed from newsletter alerts.");
       } else {
-        if (user.email) {
-          await api.subscribeEmail(user.email.toLowerCase());
+        if (!user.email) {
+          showToast("Unable to update newsletter settings. Check connection.");
+          return;
+        }
+        const normalizedEmail = user.email.toLowerCase();
+        const result = await api.subscribeEmail(normalizedEmail);
+        if (result !== true) {
+          showToast("Unable to update newsletter settings. Check connection.");
+          return;
         }
         setIsSubscribed(true);
         setSubDocId('subscribed');
         localStorage.setItem('newsletter_subscribed', 'true');
-        if (user.email) {
-          localStorage.setItem('cn_sub_' + user.email.toLowerCase(), 'true');
-        }
+        localStorage.setItem('cn_sub_' + normalizedEmail, 'true');
         window.dispatchEvent(new Event('settings-updated'));
+        void trackNewsletterSubscribe(normalizedEmail);
         showToast("Subscribed to breaking news alerts!");
       }
     } catch (err) {
